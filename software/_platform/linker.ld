@@ -19,6 +19,7 @@ SECTIONS
         *(.rodata*)              /* 只读数据 */
         KEEP(*(.init))
         KEEP(*(.fini))
+        _sidata = .;
     } > FLASH
 
     /* 初始化数据段（从 FLASH 拷贝到 RAM） */

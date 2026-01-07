@@ -1,30 +1,39 @@
-.PHONY: clean
-.PHONY: all
-
-CC = arm-none-eabi-gcc
-CFLAGS = -mcpu=cortex-m3 -mthumb -Wall -g -O2
-TARGET = Bang_drones
-all: $(TARGET)
+.PHONY: clean all
 
 SUBDIRS = _platform _std_lib app components
 
-SRCS := $(foreach dir, $(SUBDIRS), $(wildcard $(dir)/*.c), $(wildcard $(dir)/*.s))
-OBJS := $(SRCS:.c=.o)
-OBJS := $(OBJS:.s=.o)
+CC = arm-none-eabi-gcc
+CFLAGS = -mcpu=cortex-m3 -mthumb -Wall -g -O2
+CFLAGS += $(addprefix -I, $(SUBDIRS))
+LFLAGS = -T "./_platform/linker.ld" -nostartfiles -Wl,-Map=$(TARGET).map,--gc-sections
+TARGET = Bang_drones
+ELF = Bang_drones.elf
 
-echo: SRCS
+all: $(ELF)
 
-$(TARGET): $(OBJS)
-# 	$(CC) $(CFLAGS) -o $@ $^s
-	echo "link here"
+# Collect sources
+C_SRCS := $(foreach dir,$(SUBDIRS),$(wildcard $(dir)/*.c))
+A_SRCS := $(foreach dir,$(SUBDIRS),$(wildcard $(dir)/*.s))
 
-%.o: %.c %.s
-	$(CC) $(CFLAGS) -c $^
+# Convert to objects
+C_OBJS := $(C_SRCS:.c=.o)
+A_OBJS := $(A_SRCS:.s=.o)
+
+# Link
+$(ELF): $(C_OBJS) $(A_OBJS)
+	@echo "link here"
+	$(CC) $(CFLAGS) $(LFLAGS) $^ -o $@
+
+# Compile C
+%.o: %.c
+	$(CC) $(CFLAGS) -c $< -o $@
+
+# Compile ASM
+%.o: %.s
+	$(CC) $(CFLAGS) -c $< -o $@
 
 clean:
-	rm -f $(TARGET);
-	rm -f ./*.o;
-	rm -f ./_platform/*.o;
-	rm -f ./_std_lib/*.o;
-	rm -f ./app/*.o;
-	rm -f ./components/*.o
+	rm -f $(TARGET)
+	rm -f *.o
+	rm -f *.map
+	rm -f *.elf
