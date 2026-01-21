@@ -34,6 +34,7 @@ $(ELF): $(C_OBJS) $(A_OBJS)
 
 clean:
 	rm -f $(TARGET)
-	rm -f *.o
+	rm -f $(C_OBJS)
+	rm -f $(A_OBJS)
 	rm -f *.map
 	rm -f *.elf

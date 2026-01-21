@@ -14,4 +14,6 @@
 #define SDA_H (GPIOA->ODR |= (1 << GPIO_SDA))
 #define SDA_L (GPIOA->ODR &= ~(1 << GPIO_SDA))
 
+#define Read_SDA() ((GPIOA->ODR >> GPIO_SDA) & 1U)
+
 #endif
