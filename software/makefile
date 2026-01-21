@@ -10,6 +10,9 @@ TARGET = Bang_drones
 ELF = Bang_drones.elf
 
 all: $(ELF)
+	@echo "generate .elf and delete .o"
+	rm -f $(C_OBJS)
+	rm -f $(A_OBJS)
 
 # Collect sources
 C_SRCS := $(foreach dir,$(SUBDIRS),$(wildcard $(dir)/*.c))
@@ -34,7 +37,5 @@ $(ELF): $(C_OBJS) $(A_OBJS)
 
 clean:
 	rm -f $(TARGET)
-	rm -f $(C_OBJS)
-	rm -f $(A_OBJS)
 	rm -f *.map
 	rm -f *.elf
